@@ -1,0 +1,18 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4         # get the code onto the runner
+      - uses: actions/setup-python@v5     # install Python
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.5         # install ruff
+      - run: ruff check app/          # run ruff on the app folder
