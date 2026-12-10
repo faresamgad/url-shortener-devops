@@ -44,3 +44,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r tests/dev-requirements.txt -r app/requirements.txt      # install pytest
       - run: pytest
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 
+      - run: docker build -t shortener:${{ github.sha }} .
+
