@@ -16,3 +16,31 @@ jobs:
           python-version: "3.12"
       - run: pip install ruff==0.17.5         # install ruff
       - run: ruff check app/          # run ruff on the app folder
+    
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine                  # same image as your compose file
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U test"
+          --health-interval 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: [ "6379:6379" ]
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      # checkout, setup-python, install deps, run pytest
+      - uses: actions/checkout@v7         # get the code onto the runner
+      - uses: actions/setup-python@v7     # install Python
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/dev-requirements.txt -r app/requirements.txt      # install pytest
+      - run: pytest
