@@ -53,11 +53,11 @@ def health() -> dict:
     try:
         with db() as conn:
             conn.execute("SELECT 1")
-    except Exception:
+    except Exception:           # Noqa: BLE001 
         status["postgres"] = "down"
     try:
         cache.ping()
-    except Exception:
+    except Exception:     # Noqa: BLE001 
         status["redis"] = "down"
     if "down" in status.values():
         raise HTTPException(status_code=503, detail=status)
